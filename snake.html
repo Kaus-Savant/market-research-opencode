@@ -28,7 +28,8 @@ const msgEl = document.getElementById('msg');
 const subEl = document.getElementById('sub');
 const grid = 20;
 const tileCount = canvas.width / grid;
-let snake, dir, nextDir, food, score, speed, loop, running;
+const FOOD_COUNT = 3;
+let snake, dir, nextDir, foods, score, speed, loop, running;
 
 function init() {
   snake = [{ x: 10, y: 10 }];
@@ -40,16 +41,20 @@ function init() {
   scoreEl.textContent = 'Score: ' + score;
   msgEl.textContent = '';
   subEl.textContent = '';
-  placeFood();
+  foods = [];
+  for (let i = 0; i < FOOD_COUNT; i++) placeFood();
   if (loop) clearInterval(loop);
   loop = setInterval(update, speed);
 }
 
 function placeFood() {
-  food = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
-  for (const s of snake) {
-    if (s.x === food.x && s.y === food.y) { placeFood(); return; }
-  }
+  let pos;
+  let attempts = 0;
+  do {
+    pos = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
+    attempts++;
+  } while (attempts < 500 && (snake.some(s => s.x === pos.x && s.y === pos.y) || foods.some(f => f.x === pos.x && f.y === pos.y)));
+  foods.push(pos);
 }
 
 function update() {
@@ -63,9 +68,11 @@ function update() {
 
   snake.unshift(head);
 
-  if (head.x === food.x && head.y === food.y) {
+  const foodIdx = foods.findIndex(f => f.x === head.x && f.y === head.y);
+  if (foodIdx !== -1) {
     score++;
     scoreEl.textContent = 'Score: ' + score;
+    foods.splice(foodIdx, 1);
     placeFood();
     if (speed > 60) {
       speed -= 2;
@@ -91,9 +98,11 @@ function draw() {
   ctx.fillRect(snake[0].x * grid + 1, snake[0].y * grid + 1, grid - 2, grid - 2);
 
   ctx.fillStyle = '#ff4757';
-  ctx.beginPath();
-  ctx.arc(food.x * grid + grid / 2, food.y * grid + grid / 2, grid / 2 - 2, 0, Math.PI * 2);
-  ctx.fill();
+  for (const f of foods) {
+    ctx.beginPath();
+    ctx.arc(f.x * grid + grid / 2, f.y * grid + grid / 2, grid / 2 - 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
 }
 
 function gameOver() {
