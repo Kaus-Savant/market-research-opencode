@@ -29,6 +29,13 @@ const subEl = document.getElementById('sub');
 const grid = 20;
 const tileCount = canvas.width / grid;
 const FOOD_COUNT = 3;
+const FOOD_TYPES = [
+  { color: '#ff4757', name: 'apple' },
+  { color: '#ffa502', name: 'carrot' },
+  { color: '#ffd32a', name: 'banana' },
+  { color: '#2ed573', name: 'pear' },
+  { color: '#a55eea', name: 'grape' },
+];
 let snake, dir, nextDir, foods, score, speed, loop, running;
 
 function init() {
@@ -54,7 +61,8 @@ function placeFood() {
     pos = { x: Math.floor(Math.random() * tileCount), y: Math.floor(Math.random() * tileCount) };
     attempts++;
   } while (attempts < 500 && (snake.some(s => s.x === pos.x && s.y === pos.y) || foods.some(f => f.x === pos.x && f.y === pos.y)));
-  foods.push(pos);
+  const type = FOOD_TYPES[Math.floor(Math.random() * FOOD_TYPES.length)];
+  foods.push({ x: pos.x, y: pos.y, color: type.color, name: type.name });
 }
 
 function update() {
@@ -97,8 +105,8 @@ function draw() {
   ctx.fillStyle = '#0ff';
   ctx.fillRect(snake[0].x * grid + 1, snake[0].y * grid + 1, grid - 2, grid - 2);
 
-  ctx.fillStyle = '#ff4757';
   for (const f of foods) {
+    ctx.fillStyle = f.color;
     ctx.beginPath();
     ctx.arc(f.x * grid + grid / 2, f.y * grid + grid / 2, grid / 2 - 2, 0, Math.PI * 2);
     ctx.fill();
